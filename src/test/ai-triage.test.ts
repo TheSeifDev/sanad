@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fallbackTriage, triageOutputSchema, validateTriage } from "@/lib/ai/triage";
 
-const known = [{ id: "20000000-0000-0000-0000-000000000001" }];
-const directory = [{ id: "30000000-0000-0000-0000-000000000001" }];
+const known = [{ id: "20000000-0000-4000-8000-000000000001" }];
+const directory = [{ id: "30000000-0000-4000-8000-000000000001" }];
 const base = {
   decision: "needs_rep",
   matched_known_issue_id: null,
