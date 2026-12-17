@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Use TanStack Start's fixed file routes and `src/lib/*.functions.ts` for server work because the Next.js source was migrated into Lovable's supported web stack.
+- Keep demo account provisioning and fake seed content server-only; demo data must never contain real personal information.
+- Ticket writes use the audited database functions and the shared TypeScript transition map so the interface cannot invent status changes.
