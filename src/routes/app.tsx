@@ -9,9 +9,38 @@ import { useLocale } from "@/lib/i18n";
 
 type ChatMessage = {
   id: number;
-  role: "student" | "ai";
+  role: "student" | "ai" | "rep";
   text: string;
 };
+
+type DemoThread = {
+  id: string;
+  title: string;
+  details: string;
+  urgent: boolean;
+  status: "ai_answered" | "needs_rep" | "answered";
+  messages: ChatMessage[];
+};
+
+const DEMO_THREADS_KEY = "sanad_demo_threads";
+
+function readDemoThreads(): DemoThread[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(DEMO_THREADS_KEY) ?? "[]") as DemoThread[];
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDemoThreads(threads: DemoThread[]): void {
+  localStorage.setItem(DEMO_THREADS_KEY, JSON.stringify(threads));
+  window.dispatchEvent(new StorageEvent("storage", { key: DEMO_THREADS_KEY }));
+}
+
+function isKnownDemoQuestion(text: string): boolean {
+  return /تظلم|درجات|درجة|control|grade|appeal|نتيجة|قواعد البيانات|database|مجموعة|group|schedule|جدول/.test(text.toLowerCase());
+}
 
 function getDemoAiReply(text: string, urgent: boolean): string {
   const normalized = text.toLowerCase();
@@ -43,6 +72,7 @@ function StudentApp() {
       text: "أهلاً ليلى، اكتب مشكلتك بكلامك الطبيعي وسأساعدك في تحديد المسار الصحيح.",
     },
   ]);
+  const [threads, setThreads] = useState<DemoThread[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (localStorage.getItem("sanad_demo_role") !== "student") {
@@ -50,6 +80,24 @@ function StudentApp() {
       return;
     }
     setReady(true);
+    const initialThreads = readDemoThreads();
+    setThreads(initialThreads);
+    setMessages((current) => {
+      const repMessages = initialThreads.flatMap((thread) => thread.messages).filter((message) => message.role === "rep");
+      const missing = repMessages.filter((message) => !current.some((currentMessage) => currentMessage.id === message.id));
+      return missing.length ? [...current, ...missing] : current;
+    });
+    const refresh = () => {
+      const nextThreads = readDemoThreads();
+      setThreads(nextThreads);
+      setMessages((current) => {
+        const repMessages = nextThreads.flatMap((thread) => thread.messages).filter((message) => message.role === "rep");
+        const missing = repMessages.filter((message) => !current.some((currentMessage) => currentMessage.id === message.id));
+        return missing.length ? [...current, ...missing] : current;
+      });
+    };
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
   }, [navigate]);
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -72,13 +120,28 @@ function StudentApp() {
   function sendMessage() {
     const text = draft.trim();
     if (!text) return;
+    const now = Date.now();
     const studentMessage: ChatMessage = { id: Date.now(), role: "student", text };
+    const known = isKnownDemoQuestion(text);
     const reply: ChatMessage = {
-      id: Date.now() + 1,
+      id: now + 1,
       role: "ai",
-      text: getDemoAiReply(text, urgent),
+      text: known
+        ? getDemoAiReply(text, urgent)
+        : "حاضر، هوصل طلبك لمناديب الدفعة. استناني شوية وهيردوا عليك هنا.",
     };
     setMessages((current) => [...current, studentMessage, reply]);
+    const thread: DemoThread = {
+      id: `demo-${now}`,
+      title: text.length > 60 ? `${text.slice(0, 57)}…` : text,
+      details: text,
+      urgent,
+      status: known ? "ai_answered" : "needs_rep",
+      messages: [studentMessage, reply],
+    };
+    const nextThreads = [thread, ...threads];
+    setThreads(nextThreads);
+    writeDemoThreads(nextThreads);
     setDraft("");
     setUrgent(false);
   }
@@ -92,6 +155,22 @@ function StudentApp() {
             <span className="rounded-full bg-secondary px-2 py-1 text-xs">{tickets.length}</span>
           </div>
           <div className="mt-4 space-y-2">
+            {threads.map((thread) => (
+              <button
+                key={thread.id}
+                type="button"
+                onClick={() => setMessages((current) => [
+                  current[0]!,
+                  ...thread.messages.filter((message) => message.role !== "ai" || message.text !== current[0]?.text),
+                ])}
+                className="w-full rounded-2xl border p-3 text-start hover:bg-secondary"
+              >
+                <p className="line-clamp-2 text-sm font-medium">{thread.title}</p>
+                <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">
+                  {thread.status === "answered" ? pick("رد المندوب", "Representative replied") : thread.status === "needs_rep" ? pick("بانتظار المندوب", "Waiting for representative") : pick("إجابة فورية", "Instant answer")}
+                </p>
+              </button>
+            ))}
             {tickets.map((ticket) => (
               <button
                 key={ticket.id}
@@ -117,6 +196,7 @@ function StudentApp() {
             {messages.map((message) => (
               <div key={message.id} className={message.role === "student" ? "ms-auto max-w-[85%]" : "me-auto max-w-[90%]"}>
                 {message.role === "ai" && <p className="mb-2 text-xs font-semibold text-muted-foreground">{pick("سند", "Sanad")}</p>}
+                {message.role === "rep" && <p className="mb-2 text-xs font-semibold text-muted-foreground">{pick("مندوب الدفعة", "Cohort representative")}</p>}
                 <div className={message.role === "student"
                   ? "rounded-3xl rounded-ee-sm bg-primary px-4 py-3 text-sm leading-7 text-primary-foreground"
                   : "rounded-3xl rounded-es-sm bg-secondary px-4 py-3 text-sm leading-7"}
