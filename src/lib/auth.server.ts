@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, TablesInsert } from "@/integrations/supabase/types";
 import type { Role } from "@/lib/domain";
 import { DEMO_COHORT_ID, DEMO_PASSWORD, demoReplies, demoTickets, demoUsers } from "@/lib/demo-data.server";
 
@@ -8,7 +8,10 @@ type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server"
 async function provisionUsers(admin: AdminClient): Promise<Map<string, User>> {
   const listed = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (listed.error) throw listed.error;
-  const users = new Map(listed.data.users.map((user) => [user.email, user]));
+  const users = new Map<string, User>();
+  for (const user of listed.data.users) {
+    if (user.email) users.set(user.email, user);
+  }
   for (const account of demoUsers) {
     if (users.has(account.email)) continue;
     const created = await admin.auth.admin.createUser({
@@ -53,7 +56,7 @@ async function seedTickets(admin: AdminClient, users: Map<string, User>): Promis
   if (existing.error) throw existing.error;
   if ((existing.count ?? 0) > 0) return;
 
-  const ticketRows = demoTickets.map((item, index) => ({
+  const ticketRows: TablesInsert<"tickets">[] = demoTickets.map((item, index) => ({
     student_id: student.id,
     cohort_id: DEMO_COHORT_ID,
     assigned_to: rep.id,
@@ -67,7 +70,7 @@ async function seedTickets(admin: AdminClient, users: Map<string, User>): Promis
     matched_known_issue_id: item[5],
     matched_directory_entry_id: item[6],
     ai_language: "ar",
-    ai_reply: demoReplies[item[2]],
+    ai_reply: demoReplies[item[2]] ?? demoReplies.needs_rep,
     ai_followup_questions: item[2] === "needs_info" ? ["ما اسم المادة أو الجهة؟"] : [],
     ai_confidence: 0.94,
     ai_model: "demo-seed",
@@ -79,7 +82,7 @@ async function seedTickets(admin: AdminClient, users: Map<string, User>): Promis
   if (inserted.error) throw inserted.error;
   const messages = inserted.data.flatMap((ticket) => [
     { ticket_id: ticket.id, author_id: student.id, author_type: "student" as const, body: ticket.details },
-    { ticket_id: ticket.id, author_id: null, author_type: "ai" as const, body: demoReplies[ticket.decision ?? "needs_rep"] },
+    { ticket_id: ticket.id, author_id: null, author_type: "ai" as const, body: demoReplies[ticket.decision ?? "needs_rep"] ?? demoReplies.needs_rep },
   ]);
   const messageResult = await admin.from("ticket_messages").insert(messages);
   if (messageResult.error) throw messageResult.error;

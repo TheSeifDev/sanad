@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { directoryInputSchema, knownIssueInputSchema } from "@/lib/validation";
 import { mapDirectory, mapKnownIssue } from "@/lib/tickets/tickets";
 
-async function staffCohort(context: { supabase: any; userId: string }): Promise<string> {
+async function staffCohort(context: { supabase: SupabaseClient<Database>; userId: string }): Promise<string> {
   const [rep, admin, profile] = await Promise.all([
     context.supabase.rpc("has_role", { _role: "rep", _user_id: context.userId }),
     context.supabase.rpc("has_role", { _role: "admin", _user_id: context.userId }),
