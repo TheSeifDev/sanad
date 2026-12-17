@@ -1,38 +1,40 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Sanad — Student Issue Resolution Platform (working name)
 
-## This is NOT the Next.js you know
+A website where students submit problems to their cohort representatives ("مناديب الدفعة").
+An AI triages every problem: it either (a) says "we're already working on it, we'll notify you",
+(b) tells the student exactly where to go / what to do, or (c) escalates urgent/unknown cases to a human rep fast.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Read `docs/PRODUCT.md` (what we build) and `docs/DESIGN.md` (how it looks) before any feature work.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Stack (fixed — do not swap without asking)
+- Next.js (App Router) — **no `src/` folder**: code lives in `app/`, plus root-level `components/`, `lib/`, `db/`, `hooks/` (verify real paths in `docs/PROJECT_MAP.md`).
+- shadcn/ui + Tailwind, lucide-react (named imports only), GSAP (+ ScrollTrigger), three.js.
+- Neon Postgres via `DATABASE_URL` in `.env.local`. Never print, log, or commit env values.
+- Working locally with an AI coding assistant.
 
-<!-- END:nextjs-agent-rules -->
+## Workflow (every task, no exceptions)
+1. **Understand** — read the relevant existing files first. If `docs/PROJECT_MAP.md` is missing, run `prompts/00-understand-project.md` first.
+2. **Plan out loud** — before writing code, output a short plan (see "Think before code" below). Wait for approval on anything bigger than ~3 files.
+3. **Implement small** — smallest change that solves the task. One concern per change.
+4. **Verify** — run typecheck, lint, tests, and (for UI) check in the browser. Report real results, never claim "should work".
+5. **Summarize** — list files changed, why, and what was deliberately NOT done.
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## The 5 rules (details live in `.claude/skills/*/SKILL.md`)
+1. **Security** → `security` skill. Treat all user input and all AI output as untrusted. Validate on the server, authorize every query.
+2. **Logic** → `logic-and-data` skill. Explicit ticket state machine, server-side rules, transactions, no hidden magic.
+3. **Tests** → `testing` skill. No feature is done without tests for its logic and its failure paths.
+4. **Clean code** → `clean-code` skill. Small typed functions, clear names, no dead code, no duplicated logic.
+5. **Think before code** → `think-before-code` skill. State what you'll write *before* writing it. If something is unnecessary, don't add it. If an import/dependency/component already exists, reuse it; pick the correct, minimal approach.
 
-## Next.js upgrade reminders
+Feature-specific skills: `ai-triage` (the AI assistant), `awwwards-ui` (GSAP/three.js/design), `project-onboarding`.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Hard "don'ts"
+- Don't add a dependency if Next.js, React, shadcn, or an installed package already does the job.
+- Don't create a file, hook, util, or abstraction "for later".
+- Don't use `any`, `@ts-ignore`, or disable lint rules to get green.
+- Don't touch `.env*`, migrations already applied, or lockfiles unless the task requires it.
+- Don't invent facts the AI assistant shows to students (locations, policies, deadlines). Only verified data from the DB.
+- Don't import all of three.js / GSAP plugins / icon sets "just in case".
 
-<!-- END:nextjs-agent-upgrade -->
-
-<!-- BEGIN:nextjs-agent-feedback -->
-
-## Report Next.js feedback
-
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
-
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
-
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
-
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
-
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
-
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
-
-<!-- END:nextjs-agent-feedback -->
+## Definition of done
+Typecheck ✅ · Lint ✅ · Tests added/updated and passing ✅ · No secrets in diff ✅ · Inputs validated ✅ · Auth checked ✅ · Mobile + keyboard + `prefers-reduced-motion` checked for UI ✅ · Summary written ✅
