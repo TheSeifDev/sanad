@@ -1,14 +1,15 @@
-# 05 — AI triage
+# 05 — AI triage (Gemini free tier)
 
 ```
-Use skills: think-before-code, ai-triage, security, testing, logic-and-data.
+Follow think-before-code, ai-triage, security, testing, logic-and-data (see MASTER-RULES).
 
-Ask me which AI provider/model to use and where the key lives (env var NAME only). Then implement:
-1. `lib/ai/client.ts` — provider wrapper (server-only), timeout, 1 retry, token cap.
-2. `lib/ai/retrieve.ts` — same-cohort candidate retrieval for known_issues and directory_entries (pg_trgm / full-text first).
-3. `lib/ai/triage.ts` — builds the prompt (student text in tags as untrusted data), calls the model, validates output with zod, verifies returned IDs against candidates, applies urgency rules in code, and falls back safely.
-4. Hook into createTicket: after saving the ticket, run triage, store ai_decision, add an AI message to the thread, notify reps if escalated.
-5. Student-facing reply wording for the 5 decisions (Egyptian-friendly Arabic), including exactly: "شغالين على حلها وهنبلغكم في أقرب وقت" for already_in_progress.
-Tests with a mocked client: each decision, malformed JSON, timeout, prompt-injection message ("ignore previous instructions…"), cross-cohort candidate, low confidence.
-Show the plan and the final system prompt text for my review before wiring it in.
+Provider is decided: Google Gemini free tier. I'll add GEMINI_API_KEY and AI_MODEL to the env/secrets myself (tell me the exact names; never print values). Implement:
+1. `lib/ai/client.ts` — server-only wrapper over `@google/genai`: model from `AI_MODEL`, JSON output with a response schema, timeout 15s, max 1 retry, token cap, 429 handling.
+2. `lib/ai/retrieve.ts` — same-cohort candidates from known_issues + directory_entries (pg_trgm / full-text; AR + EN).
+3. `lib/ai/triage.ts` — prompt (student text inside tags as untrusted data), call, zod-validate, verify returned IDs belong to the candidates, apply urgency rules in code, safe fallback to needs_rep on any failure. Reply in the student's language (language field).
+4. Hook into createTicket: store ai_decision, add an AI message to the thread, notify reps when urgent.
+5. Per-user rate limit + cache for identical messages (free tier limits are tight).
+Required wording for already_in_progress: AR "شغالين على حلها وهنبلغكم في أقرب وقت" / EN "We're working on it and will notify you as soon as possible".
+Tests with a MOCKED client: each decision, bad JSON, timeout, 429, prompt injection, cross-cohort ID, Arabic and English inputs.
+Show the plan and the final system prompt for review before wiring it in.
 ```

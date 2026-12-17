@@ -17,3 +17,9 @@ Tone: confident, simple, Egyptian-Arabic first with English toggle (RTL/LTR).
 
 ## Status chips
 open (gray) · triaged (blue) · in_progress (amber) · waiting_student (violet) · resolved (green) · urgent (red outline).
+
+## Typography & language (confirmed)
+- English: **Montserrat**. Arabic: **IBM Plex Sans Arabic**. Load both with `next/font/google`, expose CSS variables, and switch by `lang` (`html[lang="ar"]` uses IBM Plex Sans Arabic, `html[lang="en"]` uses Montserrat).
+- Direction: `dir="rtl"` for Arabic, `ltr` for English. Use logical CSS (`ms-*`, `ps-*`, `text-start`) and mirror directional icons (arrows, chevrons) in RTL.
+- Arabic needs slightly larger line-height (≈1.7) and no letter-spacing; check headings in both languages.
+- A language switcher in the nav and dashboard header; the choice is remembered (cookie).

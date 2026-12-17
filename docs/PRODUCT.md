@@ -30,3 +30,9 @@ Payments, mobile app, public forum, file-heavy attachments, multi-university ten
 
 ## Success metrics
 Median time to first helpful answer < 1 minute; % tickets answered by AI without rep; urgent ticket first-response time; repeat questions per week (should drop).
+
+## Demo scope (confirmed)
+- Demo only: seeded fake cohort, reps, students, known issues, and directory entries (AR + EN content).
+- Demo login: one-click "Enter as Student / Rep / Admin" buttons that use seeded accounts (disabled when `NEXT_PUBLIC_DEMO=false`).
+- Notifications are in-app only (bell). No WhatsApp/SMS/email.
+- Free Gemini tier may use prompts to improve Google products → show a notice: "Demo — don't enter real personal data."

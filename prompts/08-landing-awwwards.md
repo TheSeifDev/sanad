@@ -9,3 +9,6 @@ Use skills: think-before-code, awwwards-ui, clean-code.
 4. Respect prefers-reduced-motion with gsap.matchMedia, clean up contexts, animate transform/opacity only.
 Run Lighthouse + keyboard pass and report numbers.
 ```
+
+## Add-ons (confirmed)
+Fonts: Montserrat (EN) + IBM Plex Sans Arabic (AR). Every section must have AR and EN copy in messages/*.json, mirror correctly in RTL, and GSAP animations must work in both directions (use logical x-offsets: flip sign in RTL).

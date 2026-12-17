@@ -38,3 +38,10 @@ Feature-specific skills: `ai-triage` (the AI assistant), `awwwards-ui` (GSAP/thr
 
 ## Definition of done
 Typecheck ✅ · Lint ✅ · Tests added/updated and passing ✅ · No secrets in diff ✅ · Inputs validated ✅ · Auth checked ✅ · Mobile + keyboard + `prefers-reduced-motion` checked for UI ✅ · Summary written ✅
+
+## Decisions (confirmed by owner)
+- AI provider: Google Gemini **free tier** (AI Studio key), SDK `@google/genai`, server-side only. Env `GEMINI_API_KEY`, `AI_MODEL` — never hardcode the model id.
+- Languages: English + Arabic (RTL) using `next-intl`, routes under `app/[locale]/`.
+- Fonts: **Montserrat** (EN) + **IBM Plex Sans Arabic** (AR) via `next/font/google`.
+- Scope: DEMO. Fake seeded data, in-app notifications only, no WhatsApp/SMS/email integrations.
+- Built with an online AI coding tool: if skills files aren't read, paste `MASTER-RULES.md` first.
