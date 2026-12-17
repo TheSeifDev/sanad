@@ -5,11 +5,8 @@ import { Brand } from "@/components/brand";
 import { DemoNotice } from "@/components/demo-notice";
 import { LanguageToggle } from "@/components/locale-controls";
 import { Button } from "@/components/ui/button";
-import { enterDemo } from "@/lib/auth.functions";
 import type { Role } from "@/lib/domain";
 import { useLocale } from "@/lib/i18n";
-import { supabase } from "@/integrations/supabase/client";
-import { useServerFn } from "@tanstack/react-start";
 
 const demoRoles: Array<{
   role: Role;
@@ -49,14 +46,12 @@ function AuthPage() {
   const { pick } = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const enterDemoFn = useServerFn(enterDemo);
   const signIn = useMutation({
-    mutationFn: (role: Role) => enterDemoFn({ data: { role } }),
-    onSuccess: async (result, role) => {
-      await supabase.auth.setSession({
-        access_token: result.session.access_token,
-        refresh_token: result.session.refresh_token,
-      });
+    mutationFn: async (role: Role) => {
+      localStorage.setItem("sanad_demo_role", role);
+      return role;
+    },
+    onSuccess: async (role) => {
       await queryClient.invalidateQueries();
       await navigate({
         to: role === "student" ? "/app" : role === "rep" ? "/rep" : "/admin",

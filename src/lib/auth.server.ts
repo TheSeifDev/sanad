@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import type { Database, TablesInsert } from "@/integrations/supabase/types";
 import type { Role } from "@/lib/domain";
 import { DEMO_COHORT_ID, DEMO_PASSWORD, demoReplies, demoTickets, demoUsers } from "@/lib/demo-data.server";
@@ -98,14 +99,31 @@ async function seedTickets(admin: AdminClient, users: Map<string, User>): Promis
 }
 
 export async function createDemoSession(role: Role) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const users = await provisionUsers(supabaseAdmin);
-  await provisionRoles(supabaseAdmin, users);
-  await seedTickets(supabaseAdmin, users);
   const account = demoUsers.find((item) => item.role === role);
   if (!account) throw new Error("Unknown demo role");
-  const signedIn = await supabaseAdmin.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
-  if (signedIn.error || !signedIn.data.session) throw signedIn.error ?? new Error("Demo sign-in failed");
+
+  if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const users = await provisionUsers(supabaseAdmin);
+    await provisionRoles(supabaseAdmin, users);
+    await seedTickets(supabaseAdmin, users);
+    const signedIn = await supabaseAdmin.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
+    if (signedIn.error || !signedIn.data.session) throw signedIn.error ?? new Error("Demo sign-in failed");
+    return { session: signedIn.data.session, role };
+  }
+
+  const supabaseUrl = process.env["SUPABASE_URL"];
+  const publishableKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!supabaseUrl || !publishableKey) throw new Error("Demo sign-in is not configured");
+
+  const publicClient = createClient<Database>(supabaseUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const signedIn = await publicClient.auth.signInWithPassword({
+    email: account.email,
+    password: DEMO_PASSWORD,
+  });
+  if (signedIn.error || !signedIn.data.session) throw signedIn.error ?? new Error("Demo account is unavailable");
   return { session: signedIn.data.session, role };
 }
 

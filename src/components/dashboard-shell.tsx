@@ -22,7 +22,8 @@ export function DashboardShell({ account, children }: DashboardShellProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const notifications = useQuery(notificationsQuery());
+  const isDemo = typeof window !== "undefined" && Boolean(localStorage.getItem("sanad_demo_role"));
+  const notifications = useQuery({ ...notificationsQuery(), enabled: !isDemo });
   const markReadFn = useServerFn(markNotificationRead);
   const markRead = useMutation({
     mutationFn: markReadFn,
@@ -38,7 +39,8 @@ export function DashboardShell({ account, children }: DashboardShellProps) {
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    localStorage.removeItem("sanad_demo_role");
+    if (!isDemo) await supabase.auth.signOut();
     await navigate({ to: "/auth", replace: true });
   }
 
