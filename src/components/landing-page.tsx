@@ -28,10 +28,15 @@ export function LandingPage() {
       const context = gsap.context(() => {
         const media = gsap.matchMedia();
         media.add("(prefers-reduced-motion: no-preference)", () => {
-          gsap.from(".hero-copy > *", { opacity: 0, y: 32, stagger: 0.09, duration: 0.85, ease: "power3.out" });
+          gsap.from(".hero-copy > *", {
+            y: 32,
+            stagger: 0.09,
+            duration: 0.85,
+            ease: "power3.out",
+            clearProps: "transform",
+          });
           gsap.utils.toArray<HTMLElement>(".landing-reveal").forEach((element) => {
             gsap.from(element, {
-              opacity: 0,
               y: 36,
               duration: 0.75,
               scrollTrigger: { trigger: element, start: "top 88%", once: true },
