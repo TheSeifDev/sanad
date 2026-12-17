@@ -1,0 +1,90 @@
+{
+  "source": "https://github.com/TheSeifDev/sanad.git",
+  "source_revision": "main",
+  "capabilities": [
+    {
+      "capability": "Next.js starter landing page",
+      "source": "app/page.tsx",
+      "outcome": "Replace the starter with the specified Sanad bilingual product and landing experience in the target web stack.",
+      "status": "in_progress",
+      "next_action": "Build and verify the complete landing page."
+    },
+    {
+      "capability": "Application code and reusable button styling",
+      "source": "components/ui/button.tsx and lib/utils.ts",
+      "outcome": "Preserve the visual intent using the target project's conventions.",
+      "status": "in_progress",
+      "next_action": "Migrate and verify all routes and interactions."
+    },
+    {
+      "capability": "Database schema",
+      "source": "prompts/02-database-schema.md; no source schema present",
+      "outcome": "Create the specified cohort, profile, ticket, message, known issue, directory, notification, and audit tables in Lovable Cloud.",
+      "status": "pending",
+      "next_action": "Apply schema and seed demo records."
+    },
+    {
+      "capability": "Existing application records",
+      "source": "No record export or source database schema present",
+      "outcome": "No existing records can be imported; seed explicitly fake bilingual demo records.",
+      "status": "blocked_external",
+      "next_action": "Request Neon CSV or JSON exports after preview if existing records exist."
+    },
+    {
+      "capability": "Authentication and role authorization",
+      "source": "prompts/03-auth-and-roles.md and prompts/05b-demo-mode.md; no source auth implementation present",
+      "outcome": "Implement secure app-owned accounts and constrained demo role entry with Lovable Cloud.",
+      "status": "pending",
+      "next_action": "Verify student, rep, and admin access boundaries."
+    },
+    {
+      "capability": "Existing auth identities",
+      "source": "No user export present",
+      "outcome": "No existing identities can be imported.",
+      "status": "blocked_external",
+      "next_action": "Request original user IDs and email addresses if existing users must be migrated."
+    },
+    {
+      "capability": "AI triage with Google Gemini",
+      "source": "MASTER-RULES.md and prompts/05-ai-triage.md",
+      "outcome": "Preserve Gemini as a server-side provider with validated decisions and deterministic demo fallbacks.",
+      "status": "pending",
+      "next_action": "Implement, then request GEMINI_API_KEY and AI_MODEL securely for live provider verification."
+    },
+    {
+      "capability": "In-app notifications",
+      "source": "docs/PRODUCT.md and prompts/05b-demo-mode.md",
+      "outcome": "Build notifications without WhatsApp, SMS, or email integrations.",
+      "status": "pending",
+      "next_action": "Verify urgent and status-change notifications."
+    },
+    {
+      "capability": "File storage and uploaded bytes",
+      "source": "No storage or attachments present; file-heavy attachments are a stated non-goal",
+      "outcome": "Not applicable.",
+      "status": "not_applicable",
+      "next_action": "None."
+    },
+    {
+      "capability": "Payments, analytics, schedules, webhooks, and public endpoints",
+      "source": "No implementations detected; payments are a stated non-goal",
+      "outcome": "Not applicable.",
+      "status": "not_applicable",
+      "next_action": "None."
+    },
+    {
+      "capability": "Runtime secrets",
+      "source": "No env files or values in the repository",
+      "outcome": "Only AI provider secrets are needed; platform runtime variables stay platform-managed.",
+      "status": "pending",
+      "next_action": "Check configured secret names before live AI verification."
+    },
+    {
+      "capability": "Migration verification",
+      "source": "prompts/10-security-audit.md and prompts/11-final-review.md",
+      "outcome": "Verify build, tests, primary flows, authorization, Arabic RTL, English, keyboard use, and reduced motion.",
+      "status": "pending",
+      "next_action": "Run automated and browser checks after implementation."
+    }
+  ]
+}

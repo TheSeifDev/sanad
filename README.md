@@ -1,15 +1,28 @@
-# Sanad AI Pack (v2)
+# Sanad AI Assistant
 
-## استخدام مع أداة AI أونلاين
-1. الصق `MASTER-RULES.md` كـ Project Instructions أو كأول رسالة.
-2. حط المتغيرات في الـ Secrets بتاعة الأداة (مش في الشات): `DATABASE_URL`, `GEMINI_API_KEY`, `AI_MODEL`, `NEXT_PUBLIC_DEMO=true`.
-3. شغّل `prompts/00-understand-project.md` الأول، وبعدين بالترتيب.
-4. لو الأداة بتشتغل على repo (GitHub/Codespaces) ارفع الفولدر كله: `AGENTS.md` و `.claude/skills` هتتقرا تلقائي في بعض الأدوات.
+https://github.com/TheSeifDev/sanad.git 
+and prompts here 
+https://github.com/TheSeifDev/sanad/tree/main/prompts
 
-## القرارات
-- AI: Gemini free tier (SDK: @google/genai) — الموديل من `AI_MODEL`.
-- لغات: EN + AR (RTL) — Montserrat للإنجليزي، IBM Plex Sans Arabic للعربي.
-- Demo: داتا وهمية، إشعارات جوه الموقع بس، من غير واتساب.
+ابدا
 
-## الترتيب
-00 → 01 → 01b → 02 → 03 → 04 → 05 → 05b → 06 → 07 → 08 → 09 → 10 → 11
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b37ef5fe-ee04-4fd7-807c-af590fb10229).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
+```
