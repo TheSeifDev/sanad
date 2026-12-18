@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouterState, Link } from "@tanstack/react-router";
 import { Bell, FileText, Inbox, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { DemoNotice } from "@/components/demo-notice";
 import { LanguageToggle, ThemeToggle } from "@/components/locale-controls";
@@ -17,6 +17,21 @@ import { cn } from "@/lib/utils";
 
 type DashboardShellProps = { account: Account; children: ReactNode };
 
+type DemoThread = {
+  id: string;
+  title: string;
+  urgent: boolean;
+  status: "ai_answered" | "needs_rep" | "answered";
+};
+
+type DemoNotification = {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+};
+
 export function DashboardShell({ account, children }: DashboardShellProps) {
   const { pick } = useLocale();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -24,12 +39,56 @@ export function DashboardShell({ account, children }: DashboardShellProps) {
   const queryClient = useQueryClient();
   const isDemo = typeof window !== "undefined" && Boolean(localStorage.getItem("sanad_demo_role"));
   const notifications = useQuery({ ...notificationsQuery(), enabled: !isDemo });
+  const [demoNotifications, setDemoNotifications] = useState<DemoNotification[]>([]);
+  useEffect(() => {
+    if (!isDemo) return;
+    const refresh = () => {
+      try {
+        const threads = JSON.parse(localStorage.getItem("sanad_demo_threads") ?? "[]") as DemoThread[];
+        if (!Array.isArray(threads)) {
+          setDemoNotifications([]);
+          return;
+        }
+        const unreadKey = `sanad_demo_read_${account.role}`;
+        const readIds = JSON.parse(localStorage.getItem(unreadKey) ?? "[]") as string[];
+        const relevant = account.role === "student"
+          ? threads.filter((thread) => thread.status === "answered")
+          : account.role === "rep"
+            ? threads.filter((thread) => thread.status === "needs_rep")
+            : [];
+        setDemoNotifications(relevant
+          .filter((thread) => !readIds.includes(thread.id))
+          .map((thread) => account.role === "student"
+            ? {
+                id: thread.id,
+                titleAr: "رد المندوب وصل",
+                titleEn: "A representative replied",
+                bodyAr: thread.title,
+                bodyEn: thread.title,
+              }
+            : {
+                id: thread.id,
+                titleAr: thread.urgent ? "طلب طالب عاجل" : "طلب جديد يحتاج ردك",
+                titleEn: thread.urgent ? "Urgent student request" : "New request needs your reply",
+                bodyAr: thread.title,
+                bodyEn: thread.title,
+              }));
+    } catch {
+      setDemoNotifications([]);
+    }
+  };
+    refresh();
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, [account.role, isDemo]);
   const markReadFn = useServerFn(markNotificationRead);
   const markRead = useMutation({
     mutationFn: markReadFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
-  const unread = notifications.data?.filter((item) => !item.readAt).length ?? 0;
+  const unread = isDemo
+    ? demoNotifications.length
+    : notifications.data?.filter((item) => !item.readAt).length ?? 0;
   const nav = [
     ...(account.role === "student" ? [{ to: "/app" as const, label: pick("مشاكلي", "My tickets"), icon: FileText }] : []),
     ...(account.role !== "student" ? [{ to: "/rep" as const, label: pick("صندوق الدفعة", "Cohort inbox"), icon: Inbox }] : []),
@@ -83,7 +142,16 @@ export function DashboardShell({ account, children }: DashboardShellProps) {
             <div className="ms-auto flex items-center gap-1">
               <LanguageToggle />
               <ThemeToggle />
-              <DropdownMenu>
+              <DropdownMenu onOpenChange={(open) => {
+                if (!open || !isDemo) return;
+                const readKey = `sanad_demo_read_${account.role}`;
+                const currentIds = isDemo
+                  ? (JSON.parse(localStorage.getItem("sanad_demo_threads") ?? "[]") as Array<{ id: string }>)
+                      .map((thread) => thread.id)
+                  : [];
+                localStorage.setItem(readKey, JSON.stringify(currentIds));
+                setDemoNotifications([]);
+              }}>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative" aria-label={pick("التنبيهات", "Notifications")}>
                     <Bell />
@@ -92,6 +160,17 @@ export function DashboardShell({ account, children }: DashboardShellProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80 p-2">
                   <p className="px-2 py-2 text-sm font-semibold">{pick("التنبيهات", "Notifications")}</p>
+                  {isDemo && demoNotifications.length === 0 && <p className="p-4 text-sm text-muted-foreground">{pick("لا توجد تنبيهات بعد.", "No notifications yet.")}</p>}
+                  {isDemo && demoNotifications.map((item) => (
+                    <DropdownMenuItem
+                      key={item.id}
+                      className="flex cursor-pointer flex-col items-start gap-1 rounded-xl p-3"
+                      onSelect={() => void navigate({ to: account.role === "student" ? "/app" : "/rep" })}
+                    >
+                      <span className="font-medium">{pick(item.titleAr, item.titleEn)}</span>
+                      <span className="line-clamp-2 text-xs text-muted-foreground">{pick(item.bodyAr, item.bodyEn)}</span>
+                    </DropdownMenuItem>
+                  ))}
                   {notifications.isLoading && <p className="p-4 text-sm text-muted-foreground">{pick("جارٍ التحميل…", "Loading…")}</p>}
                   {notifications.data?.length === 0 && <p className="p-4 text-sm text-muted-foreground">{pick("لا توجد تنبيهات بعد.", "No notifications yet.")}</p>}
                   {notifications.data?.slice(0, 8).map((item) => (

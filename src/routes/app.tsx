@@ -193,13 +193,15 @@ function StudentApp() {
             </div>
           </header>
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
-            {messages.map((message) => (
-              <div key={message.id} className={message.role === "student" ? "ms-auto max-w-[85%]" : "me-auto max-w-[90%]"}>
+            {messages.map((message, index) => (
+              <div key={`${message.role}-${message.id}-${index}`} className={message.role === "student" ? "ms-auto max-w-[85%]" : "me-auto max-w-[90%]"}>
                 {message.role === "ai" && <p className="mb-2 text-xs font-semibold text-muted-foreground">{pick("سند", "Sanad")}</p>}
                 {message.role === "rep" && <p className="mb-2 text-xs font-semibold text-muted-foreground">{pick("مندوب الدفعة", "Cohort representative")}</p>}
                 <div className={message.role === "student"
                   ? "rounded-3xl rounded-ee-sm bg-primary px-4 py-3 text-sm leading-7 text-primary-foreground"
-                  : "rounded-3xl rounded-es-sm bg-secondary px-4 py-3 text-sm leading-7"}
+                  : message.role === "rep"
+                    ? "rounded-3xl rounded-es-sm bg-lime px-4 py-3 text-sm leading-7 text-lime-foreground"
+                    : "rounded-3xl rounded-es-sm bg-secondary px-4 py-3 text-sm leading-7"}
                 >
                   {message.text}
                 </div>
